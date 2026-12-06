@@ -1,11 +1,13 @@
 #include "MeshRC.h"
 
+constexpr uint8_t WIFI_CHANNEL = 7;
+
 uint32_t last_error_count = 0;
 
 void setup()
 {
   Serial.begin(115200);
-  MeshRC::setupwifi(7);
+  MeshRC::setupwifi(WIFI_CHANNEL);
   MeshRC::begin();
 }
 

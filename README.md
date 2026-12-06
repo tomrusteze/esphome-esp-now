@@ -61,7 +61,7 @@ The hub state is optimistic. A change made on the receiver is independent of the
 
 ## UART relay
 
-Flash [serial-to-espnow.ino](serial-to-espnow/serial-to-espnow.ino) with the Arduino ESP8266 core. Set the channel in `MeshRC::setupwifi(7)` to match the receivers. Connect the hub's TX to the relay's RX, the hub's RX to the relay's TX, and share ground. Use 3.3 V logic and supply appropriate power to the relay.
+Flash [serial-to-espnow.ino](serial-to-espnow/serial-to-espnow.ino) with the Arduino ESP8266 core. Set the `WIFI_CHANNEL` constant in the sketch to match the receivers. Connect the hub's TX to the relay's RX, the hub's RX to the relay's TX, and share ground. Use 3.3 V logic and supply appropriate power to the relay.
 
 Use `uart_id` in place of `espnow_id` on each hub light. Set the UART to 115200 baud, 8 data bits, no parity, and one stop bit. The optional `sensor` platform `esp_now_light` reads the relay's cumulative transmission error count on the same bus. See the [UART hub example](examples/1-hub-serial.yaml).
 
