@@ -231,7 +231,7 @@ bool ESPNowLightReceiver::on_receive(const espnow::ESPNowRecvInfo &info, const u
 #ifdef USE_ESP_NOW_LIGHT_UART_SENSOR
 void UARTErrorSensor::loop() {
   uint8_t byte;
-  while (this->read_byte(&byte)) {
+  while (this->available() > 0 && this->read_byte(&byte)) {
     if (byte == '\r' || byte == '\n') {
       if (!this->overflow_ && !this->line_.empty()) {
         const auto value = parse_number<uint32_t>(this->line_);
