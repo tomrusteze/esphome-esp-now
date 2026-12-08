@@ -5,6 +5,13 @@
 #include <algorithm>
 #include <string_view>
 
+#if defined(USE_ESP_NOW_LIGHT_RECEIVER) && defined(USE_ESP8266) && !defined(USE_WIFI)
+extern "C" {
+#include <espnow.h>
+#include <user_interface.h>
+}
+#endif
+
 namespace esphome::esp_now_light {
 
 #if defined(USE_ESP_NOW_LIGHT_OUTPUT) || defined(USE_ESP_NOW_LIGHT_RECEIVER)
@@ -205,6 +212,26 @@ void ESPNowLightReceiver::setup() {
   this->transport_->register_receive_handler(this);
   this->transport_->register_unknown_peer_handler(this);
   this->transport_->register_broadcast_handler(this);
+#if defined(USE_ESP8266) && !defined(USE_WIFI)
+  if (this->transport_->is_failed() || this->transport_->is_disabled())
+    return;
+
+  // ESPHome has initialized ESP-NOW. Use the station interface for the light protocol's directed packets.
+  const uint8_t channel = this->transport_->get_wifi_channel();
+  const int initial_role_result = esp_now_set_self_role(ESP_NOW_ROLE_COMBO);
+  const bool station_configured = wifi_set_opmode_current(STATION_MODE);
+  wifi_station_disconnect();
+  wifi_promiscuous_enable(true);
+  const bool channel_configured = wifi_set_channel(channel);
+  wifi_promiscuous_enable(false);
+  // Reapply the ESP-NOW role after changing the active Wi-Fi interface.
+  const int role_result = esp_now_set_self_role(ESP_NOW_ROLE_COMBO);
+  const uint8_t active_channel = this->transport_->get_wifi_channel();
+  if (initial_role_result != 0 || !station_configured || !channel_configured || role_result != 0 ||
+      active_channel != channel) {
+    ESP_LOGW("esp_now_light", "Could not configure ESP8266 station mode on channel %u", channel);
+  }
+#endif
 }
 
 bool ESPNowLightReceiver::on_receive(const espnow::ESPNowRecvInfo &info, const uint8_t *data, uint16_t size) {

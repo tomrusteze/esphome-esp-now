@@ -65,6 +65,8 @@ Flash [serial-to-espnow.ino](serial-to-espnow/serial-to-espnow.ino) with the Ard
 
 Use `uart_id` in place of `espnow_id` on each hub light. Set the UART to 115200 baud, 8 data bits, no parity, and one stop bit. The optional `sensor` platform `esp_now_light` reads the relay's cumulative transmission error count on the same bus. See the [UART hub example](examples/1-hub-serial.yaml).
 
+Fixed-channel ESP8266 light receivers without a `wifi:` configuration automatically use station mode at startup. Address them by their station MAC and match their channel to the relay. This works with existing hubs and UART relays using the same light commands. Send directed commands to these receivers because the ESP8266 SDK requires an active soft AP or an associated station to receive broadcasts. [ESPHome ESP-NOW documentation](https://esphome.io/components/espnow/)
+
 ## Upgrade a legacy configuration
 
 Replace the hub's `platform: custom` light with `platform: esp_now_light`. Convert each C++ MAC array to a colon-separated `mac_address` and move its light number, transport, and power supply into the YAML fields above. Replace the receiver's `custom_component` lambda with `esp_now_light.receivers`. When using the UART error sensor, replace its custom platform with `platform: esp_now_light`. Remove the old `esphome.includes` entries from each migrated configuration.
