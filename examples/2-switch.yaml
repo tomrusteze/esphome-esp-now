@@ -32,10 +32,12 @@ espnow:
 binary_sensor:
   - platform: gpio
     pin:
-      number: GPIO0
+      number: GPIO5
       mode: INPUT_PULLUP
       inverted: true
     name: "Switch"
+    filters:
+      - delayed_on_off: 25ms
     on_press:
       light.toggle: light_1
 
