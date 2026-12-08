@@ -86,6 +86,7 @@ class ESPNowLightReceiver : public Component,
   void setup() override;
 #if defined(USE_ESP8266) && !defined(USE_WIFI)
   float get_setup_priority() const override { return setup_priority::LATE - 1.0f; }
+  void set_station_channel(uint8_t channel) { this->station_channel_ = channel; }
 #endif
   bool on_receive(const espnow::ESPNowRecvInfo &info, const uint8_t *data, uint16_t size) override;
   bool on_unknown_peer(const espnow::ESPNowRecvInfo &info, const uint8_t *data, uint16_t size) override {
@@ -96,6 +97,11 @@ class ESPNowLightReceiver : public Component,
   }
 
  protected:
+#if defined(USE_ESP8266) && !defined(USE_WIFI)
+  void configure_station_mode_();
+  uint8_t station_channel_{0};
+#endif
+
   struct ReceiverLight {
     uint8_t number;
     LightType type;

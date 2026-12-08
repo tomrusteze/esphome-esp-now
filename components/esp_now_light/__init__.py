@@ -1,8 +1,8 @@
 import esphome.codegen as cg
 from esphome.components import light as esphome_light
 import esphome.config_validation as cv
-from esphome.const import CONF_ID, CONF_LIGHT_ID
-from esphome.core import HexInt
+from esphome.const import CONF_CHANNEL, CONF_ID, CONF_LIGHT_ID, CONF_WIFI
+from esphome.core import CORE, HexInt
 
 DOMAIN = "esp_now_light"
 CONF_ESPNOW_ID = "espnow_id"
@@ -87,6 +87,8 @@ async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
     await cg.add_variable(var.set_transport, config[CONF_ESPNOW_ID])
+    if CORE.is_esp8266 and CONF_WIFI not in CORE.config:
+        cg.add(var.set_station_channel(CORE.config["espnow"][CONF_CHANNEL]))
     if CONF_SOURCE_ADDRESS in config:
         cg.add(var.set_source_address(mac_array(config[CONF_SOURCE_ADDRESS])))
     for receiver in config[CONF_RECEIVERS]:
